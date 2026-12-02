@@ -8,6 +8,7 @@ const officialUrl = "https://gakuen.idolmaster-official.jp/";
 const copy = {
   en: {
     title: "Copyright & Credits",
+    wallpaperHint: "Alt-click to open",
     version: "Version",
     close: "Close",
     status: "An unofficial, non-commercial Gakuen Idolmaster fan project with no affiliation, endorsement, or sponsorship from Bandai Namco Entertainment Inc. or other rights holders.",
@@ -21,6 +22,7 @@ const copy = {
   },
   "zh-CN": {
     title: "版权与鸣谢",
+    wallpaperHint: "按住 Alt 键再点击",
     version: "版本",
     close: "关闭",
     status: "本项目是《学园偶像大师》的非官方、非商业同人项目，与万代南梦宫娱乐及其他相关权利人不存在官方关联、授权背书或赞助关系。",
@@ -39,6 +41,7 @@ export default function CopyrightCredits({ language, backgroundColor }) {
   const [selectedLanguage, setSelectedLanguage] = React.useState(null);
   const displayLanguage = selectedLanguage ?? (language.startsWith("zh") ? "zh-CN" : "en");
   const text = copy[displayLanguage];
+  const inWallpaperEngine = typeof window.wallpaperRegisterAudioListener === "function";
   const trigger = React.useRef(null);
   const panel = React.useRef(null);
 
@@ -49,6 +52,13 @@ export default function CopyrightCredits({ language, backgroundColor }) {
   const close = () => {
     setOpen(false);
     trigger.current.focus();
+  };
+
+  const toggle = (event) => {
+    // A desktop click can also reach the wallpaper. Require Alt before opening.
+    if (inWallpaperEngine && !event.altKey) return;
+    if (open) close();
+    else setOpen(true);
   };
 
   return (
@@ -66,11 +76,13 @@ export default function CopyrightCredits({ language, backgroundColor }) {
         type="button"
         ref={trigger}
         className="copyright-credits-trigger"
+        aria-label={text.title}
+        title={inWallpaperEngine ? `${text.title} · ${text.wallpaperHint}` : text.title}
         aria-expanded={open}
         aria-controls={open ? "copyright-credits-panel" : undefined}
-        onClick={() => open ? close() : setOpen(true)}
+        onClick={toggle}
       >
-        {text.title}
+        <img src="./assets/icons/creditsInfo.png" alt="" draggable={false} />
       </button>
       {open && (
         <section

@@ -95,7 +95,7 @@ python scripts/import_server.py
 
 ## Copyright & Disclaimer / 版权声明与免责声明
 
-完整声明也可查阅 [DISCLAIMER.md](./DISCLAIMER.md)。在网页左下角选择「版权与鸣谢」，可切换中英文并查看项目署名及相关链接。
+完整声明也可查阅 [DISCLAIMER.md](./DISCLAIMER.md)。点击网页左下角的信息图标可打开「版权与鸣谢」并切换中英文。在 Wallpaper Engine 中，按住 Alt 键再点击该图标。
 
 ### English
 
