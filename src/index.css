@@ -295,3 +295,53 @@ code {
 .playlistNavigation button:disabled {
   opacity: .5;
 }
+
+.copyright-credits {
+  position: fixed;
+  z-index: 1;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  color: white;
+  font-size: 0.875rem;
+}
+
+.copyright-credits-trigger {
+  padding: 0.45rem 0.65rem;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.copyright-credits-panel {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 0.5rem);
+  width: min(27rem, calc(100vw - 1.5rem));
+  max-height: calc(100vh - 4rem);
+  overflow: auto;
+  padding: 1rem;
+  border: 2px solid var(--song-accent);
+  border-radius: 16px;
+  box-shadow: 1px 1px 6px #150625;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.62));
+}
+
+.copyright-credits-panel > * + * {
+  margin-top: 0.625rem;
+}
+
+.copyright-credits-panel h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.copyright-credits-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.copyright-credits-panel a,
+.copyright-credits-controls button {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
