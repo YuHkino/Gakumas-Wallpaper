@@ -138,25 +138,5 @@
     "coverPath": "assets/covers/kanae-demo.jpg",
     "backgroundColor": "#20322e",
     "lineColor": "#80c9b8"
-  },
-  {
-    "id": "kunio-demo",
-    "name": "课间钟声 · Demo",
-    "idolId": "kunio",
-    "idolName": "十王 邦夫",
-    "audioPath": "assets/songs/kunio-demo.mp3",
-    "coverPath": "assets/covers/kunio-demo.jpg",
-    "backgroundColor": "#2f2f33",
-    "lineColor": "#bbbdcd"
-  },
-  {
-    "id": "asari-demo",
-    "name": "春の窓 · Demo",
-    "idolId": "asari",
-    "idolName": "根緒 亜紗里",
-    "audioPath": "assets/songs/asari-demo.mp3",
-    "coverPath": "assets/covers/asari-demo.jpg",
-    "backgroundColor": "#403027",
-    "lineColor": "#ffc19d"
   }
 ]
