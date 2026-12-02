@@ -70,6 +70,29 @@ pnpm build
 
 代码沿用 MIT 许可证，保留原作者 Lance Miraflor（OriginalCube）的版权声明。鸣谢 Joehu、Fruity Trump、Angelcr 和 MRKM。 [原项目](https://github.com/OriginalCube/Bocchi-Wallpaper) · [MIT 许可证](./LICENSE)
 
+## 在网页上预览歌曲导入
+
+展开右上角的设置，点底部的「音符＋」。选择角色后，可以点「试用示例」或选择自己的音频，查看曲名、封面和自动提取的两种颜色。文件仅在当前浏览器处理。要保存歌曲或修改仓库，请使用下方的本地管理页。
+
+## 用本地管理页导入歌曲
+
+本地导入工具需要 Python 3.11+ 和 FFmpeg。安装 FFmpeg 后，确认终端可以运行 `ffmpeg -version` 和 `ffprobe -version`。构建并启动管理服务：
+
+```sh
+pnpm build
+python scripts/import_server.py
+```
+
+打开 `http://127.0.0.1:8765/`，展开右上角设置，点击底部的「音符＋」。选择角色，然后点选或拖入音频。支持 MP3、FLAC、M4A、WAV、OGG 和 Opus，单文件上限 100 MiB。
+
+工具读取标签曲名及内嵌封面。没有曲名时使用文件名，没有内嵌封面时使用该角色已有的封面或项目默认图。预览里的曲名和两种主题色可手动调整，也可以换用自己的 JPEG、PNG 或 WebP 封面（最大 10 MiB）。更换封面后会重新取色。只有点击「保存到曲库」才会写入文件：
+
+- 音频保存到 `public/assets/songs/<角色ID>/`。
+- 提取出的封面或自选封面保存到 `public/assets/covers/<角色ID>/`，备用封面则复用已有文件。
+- `src/components/SongData.json` 追加一条记录。同一角色重复导入字节完全相同的音频会被提示。
+
+保存后再次运行 `pnpm build` 并刷新页面，即可试听新曲。管理服务只监听本机，GitHub Pages 上的导入入口仅用于浏览器预览，Wallpaper Engine 壁纸隐藏该入口。要发布已获授权的素材，可检查生成的文件，再用 GitHub Desktop 或 Git 提交。
+
 ## Copyright & Disclaimer / 版权声明与免责声明
 
 完整声明也可查阅 [DISCLAIMER.md](./DISCLAIMER.md)。在网页左下角选择「版权与鸣谢」，可切换中英文并查看项目署名及相关链接。

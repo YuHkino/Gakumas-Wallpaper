@@ -248,6 +248,7 @@ const Main = () => {
         style={{ boxShadow: "1px 1px 12px #150625" }}
       />
       <Navigation
+        backgroundColor={backgroundColor}
         uiVolume={uiVolume}
         playerHandler={playerHandler}
         clockHandler={clockHandler}
