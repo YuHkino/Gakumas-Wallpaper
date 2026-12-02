@@ -1,27 +1,26 @@
 import React from "react";
-import SongData from "./SongData.json";
-import TitleDisplay from "../TitleDisplay";
-import { toFilename, useEffectEvent, toReadableTime } from "../helpers";
+import { assetUrl, getSongTitle } from "../catalog";
+import { useEffectEvent, toReadableTime } from "../helpers";
 
 const Player = (props) => {
-  let keypress = new Audio();
-  const [userPaused, setUserPaused] = React.useState(false);
+  const [keypress] = React.useState(() => new Audio());
+  const [userPaused, setUserPaused] = React.useState(true);
   const [trackProgress, setProgress] = React.useState(0);
-  const [volume, setVolume] = React.useState(
-    localStorage.getItem("volume") !== null
-      ? +localStorage.getItem("volume")
-      : 0.2,
-  );
+  const [volume, setVolume] = React.useState(() => {
+    const storedVolume = Number(localStorage.getItem("volume") ?? 0.2);
+    return storedVolume >= 0 && storedVolume <= 1 ? storedVolume : 0.2;
+  });
   const [volumeBarOpacity, setVolumeBarOpacity] = React.useState(0);
   const volumeBarFadeTimeoutId = React.useRef(null);
   const [duration, setDuration] = React.useState(0);
 
   const audioRef = React.useRef(props.audioRef.current);
+  const { audioPath } = props.song;
 
-  const clickAudio = (e) => {
+  const clickAudio = () => {
     keypress.src = "./assets/audios/keypress.mp3";
     keypress.volume = props.uiVolume;
-    keypress.play();
+    keypress.play().catch(() => {});
   };
 
   const onScrub = (value) => {
@@ -47,10 +46,11 @@ const Player = (props) => {
 
   const skipButton = (e) => {
     //Just send True
-    props.changeSong(true);
+    const changed = props.changeSong(true);
     if (e) {
       clickAudio();
     }
+    return changed;
   };
 
   const playButton = () => {
@@ -76,8 +76,8 @@ const Player = (props) => {
   };
 
   const addVolume = () => {
-    if (volume >= 0 && volume + 0.1 <= 1) {
-      setVolume(volume + 0.1);
+    if (volume < 1) {
+      setVolume(Math.round((volume + 0.1) * 10) / 10);
     }
     clickAudio();
     setVolumeBarOpacity(1);
@@ -101,24 +101,29 @@ const Player = (props) => {
   }, [volume]);
 
   React.useEffect(() => {
-    if (userPaused || props.wpePaused) {
-      audioRef.current.pause();
-    } else {
-      audioRef.current.play();
-    }
-  }, [userPaused, props.wpePaused]);
+    const audio = audioRef.current;
+    audio.pause();
+    audio.src = assetUrl(audioPath);
+    setProgress(0);
+    setDuration(0);
+    setUserPaused(false);
+  }, [audioPath, props.song.id]);
 
   React.useEffect(() => {
-    audioRef.current.pause();
-    audioRef.current.src =
-      `./assets/songs/${toFilename(SongData[props.songIndex].name)}${SongData[props.songIndex]?.audioType ?? ".flac"}`;
-    audioRef.current.play();
-    setUserPaused(false);
-  }, [props.songIndex]);
+    const audio = audioRef.current;
+    if (userPaused || props.wpePaused) {
+      audio.pause();
+    } else {
+      audio.play().catch((error) => {
+        if (error.name !== "AbortError") setUserPaused(true);
+      });
+    }
+  }, [audioPath, props.song.id, userPaused, props.wpePaused]);
 
   React.useEffect(() => {
     const audio = audioRef.current;
     return () => {
+      clearTimeout(volumeBarFadeTimeoutId.current);
       audio.pause();
     };
   }, []);
@@ -148,16 +153,18 @@ const Player = (props) => {
 
   React.useEffect(() => {
     const audio = audioRef.current;
-    const updateDuration = () => setDuration(audio.duration)
+    const updateDuration = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0)
     audio.addEventListener("durationchange", updateDuration);
     return () => audio.removeEventListener("durationchange", updateDuration);
   }, [])
 
   const onSongEnded = useEffectEvent(() => {
-    if (props.replay === true) {
-      audioRef.current.play();
-    } else {
-      skipButton(false);
+    if (props.wpePaused) return;
+    if (props.replay || (props.hasQueue && !skipButton(false))) {
+      audioRef.current.currentTime = 0;
+      audioRef.current.play().catch(() => setUserPaused(true));
+    } else if (!props.hasQueue) {
+      setUserPaused(true);
     }
   });
 
@@ -169,21 +176,7 @@ const Player = (props) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  let title;
-  
-  switch (props.titleDisplay)
-  {
-    default:
-    case TitleDisplay.English:
-      title = SongData[props.songIndex].name;
-      break;
-    case TitleDisplay.Original:
-      title = SongData[props.songIndex].nameOriginal ?? SongData[props.songIndex].name;
-      break;
-    case TitleDisplay.Romanized:
-      title = SongData[props.songIndex].nameRomanized ?? SongData[props.songIndex].name;
-      break;
-  }
+  const title = getSongTitle(props.song, props.titleDisplay);
 
   return (
     <div className="player ">
@@ -208,7 +201,9 @@ const Player = (props) => {
             step="1"
             min="0"
             value={trackProgress}
-            max={duration ? duration : `${duration}`}
+            max={duration}
+            disabled={!duration}
+            aria-label="播放进度"
             className="audio-progress"
             onChange={(e) => onScrub(e.target.value)}
             onClick={onScrubEnd}

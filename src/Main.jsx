@@ -3,17 +3,18 @@ import Navigation from "./components/Navigation";
 import Clock from "./components/Clock";
 import Player from "./components/Player";
 import AudioVisualizer from "./components/AudioVisualizer";
-import SongData from "./components/SongData.json";
+import { assetUrl, getPlaylistSongs, songsById, songs } from "./catalog";
 import Localization from "./components/Localization.json";
 import Playlist from "./components/Playlist";
 import TitleDisplay from "./TitleDisplay";
 import LyricsDisplay from "./LyricsDisplay";
-import { convertWPEColorToCSS, randomExcluded, toFilename } from "./helpers";
+import { convertWPEColorToCSS } from "./helpers";
 import Lyrics from "./components/Lyrics";
 import util from "util";
 
 const Main = () => {
-  const [songIndex, setIndex] = React.useState(0);
+  const [songId, setSongId] = React.useState(songs[0].id);
+  const [idolId, setIdolId] = React.useState("");
   const [player, setPlayer] = React.useState("true");
   const [clock, setClock] = React.useState("true");
   const [audioVis, setAudioVis] = React.useState("true");
@@ -21,7 +22,7 @@ const Main = () => {
   const [playlist, setPlaylist] = React.useState("true");
   const [hasLyrics, setHasLyrics] = React.useState("true");
   const [shuffle, setShuffle] = React.useState(true);
-  const [replay, setReplay] = React.useState(true);
+  const [replay, setReplay] = React.useState(false);
   const [wpePaused, setWPEPaused] = React.useState(false);
   const [songList, setSongList] = React.useState([[], []]);
   const [uiVolume, setUiVolume] = React.useState(0.5);
@@ -34,11 +35,17 @@ const Main = () => {
   const [customBackgroundColor, setCustomBackgroundColor] = React.useState("#000000");
   const [overrideLineColor, setOverrideLineColor] = React.useState(false);
   const [customLineColor, setCustomLineColor] = React.useState("#ffffff");
-  const [language, setLanguage] = React.useState("en-us");
-  const audioRef = React.useRef(new Audio());
+  const [language, setLanguage] = React.useState("zh-chs");
+  const [audio] = React.useState(() => new Audio());
+  const audioRef = React.useRef(audio);
+  const song = songsById.get(songId);
+  const visibleSongs = React.useMemo(
+    () => getPlaylistSongs(mode, songList, idolId),
+    [mode, songList, idolId],
+  );
 
-  const backgroundColor = overrideBackgroundColor ? customBackgroundColor : SongData[songIndex].backgroundColor;
-  const lineColor = overrideLineColor ? customLineColor : SongData[songIndex].lineColor;
+  const backgroundColor = overrideBackgroundColor ? customBackgroundColor : song.backgroundColor;
+  const lineColor = overrideLineColor ? customLineColor : song.lineColor;
 
   const translate = (key, ...args) => {
     const fallbackLanguage = Localization["en-us"];
@@ -74,7 +81,7 @@ const Main = () => {
   const lyricsHandler = () => {
     //Toggles the lyrics
     setHasLyrics(hasLyrics === "true" ? "false" : "true");
-    localStorage.setItem("lyricsBocchi", hasLyrics === "true" ? "false" : "true");
+    localStorage.setItem("gakumas-lyrics", hasLyrics === "true" ? "false" : "true");
   };
 
   const reShuffle = (x, y) => {
@@ -82,83 +89,53 @@ const Main = () => {
     if (x === "shuffle") {
       setShuffle(y);
       setReplay(false);
-      localStorage.setItem("bocchi-14", `[${false}, ${y}]`);
+      localStorage.setItem("gakumas-playback", `[${false}, ${y}]`);
     } else {
       setReplay(y);
       setShuffle(false);
-      localStorage.setItem("bocchi-14", `[${y}, ${false}]`);
+      localStorage.setItem("gakumas-playback", `[${y}, ${false}]`);
     }
   };
 
-  const getKey = (m) => songList[m - 1].findIndex((x) => x === songIndex + 1);
+  const changeSong = (forward) => {
+    if (!visibleSongs.length) return false;
+    const currentIndex = visibleSongs.findIndex((entry) => entry.id === songId);
+    const alternatives = visibleSongs.filter((entry) => entry.id !== songId);
+    const nextIndex = currentIndex === -1
+      ? (forward ? 0 : visibleSongs.length - 1)
+      : (currentIndex + (forward ? 1 : -1) + visibleSongs.length) % visibleSongs.length;
+    const next = shuffle && alternatives.length
+      ? alternatives[Math.floor(Math.random() * alternatives.length)]
+      : visibleSongs[nextIndex];
+    setSongId(next.id);
+    return next.id !== songId;
+  };
 
-  const changeSong = (e) => {
-    //Changes the song using conditions ~from player
-    const direction = e === true ? 1 : -1;
-    if (
-      //Default Playlist
-      mode === 0
-    ) {
-      if (shuffle === false) {
-        setIndex((songIndex + direction + SongData.length) % SongData.length);
-      } else {
-        setIndex(randomExcluded(0, SongData.length - 1, songIndex));
-      }
-    } else if (
-      //Check if array is empty
-      songList[mode - 1].length
-    ) {
-      if (shuffle === false) {
-        setIndex(songList[mode - 1][(getKey(mode) + direction + songList[mode - 1].length) % songList[mode - 1].length] - 1);
-      } else {
-        const randomIndex = randomExcluded(0, songList[mode - 1].length - 1, getKey(mode));
-        setIndex(songList[mode - 1][randomIndex] - 1);
-      }
+  const updatePlaylist = (playlistNumber, update) => {
+    const playlists = songList.map((ids, index) =>
+      index === playlistNumber - 1 ? update(ids) : ids,
+    );
+    setSongList(playlists);
+    localStorage.setItem("gakumas-playlists", JSON.stringify(playlists));
+  };
+
+  const addSong = (id, playlistNumber) => {
+    updatePlaylist(playlistNumber, (ids) => ids.includes(id) ? ids : [...ids, id]);
+  };
+
+  const removeSong = (playlistNumber) => {
+    updatePlaylist(playlistNumber, (ids) => ids.filter((id) => id !== songId));
+  };
+
+  const changeMode = (nextMode) => {
+    if (nextMode === mode) return;
+    setMode(nextMode);
+    localStorage.setItem("gakumas-mode", nextMode);
+    const entries = getPlaylistSongs(nextMode, songList, idolId);
+    if (entries.length) {
+      setSongId(entries[Math.floor(Math.random() * entries.length)].id);
     }
   };
-
-  const addSong = (x, y) => {
-    if (songList[y - 1].includes(x)) {
-      //Op check
-    } else {
-      let tempArray = [...songList];
-      tempArray[y - 1].push(x);
-      setSongList(tempArray);
-      localStorage.setItem("playlistBocchi", JSON.stringify(tempArray));
-    }
-  };
-
-  const removeSong = (y) => {
-    songList[y - 1].splice(getKey(y), 1);
-    setSongList([...songList]);
-    localStorage.setItem("playlistBocchi", JSON.stringify(songList));
-  };
-
-  const changeId = (e) => {
-    //Change the song through playlist
-    setIndex(e);
-  };
-
-  const changeMode = (e) => {
-    //Changes mode ~the playlist of what the user is using
-    setMode(e);
-    localStorage.setItem("mode", e);
-  };
-
-  const [prevMode, setPrevMode] = React.useState();
-
-  if (mode !== prevMode) {
-    setPrevMode(mode);
-    if (mode === 0) {
-      setIndex(Math.floor(SongData.length * Math.random()));
-    } else if (Array.isArray(songList[mode - 1]) && songList[mode - 1].length) {
-      setIndex(
-        songList[mode - 1][
-        Math.floor(songList[mode - 1].length * Math.random())
-        ] - 1,
-      );
-    }
-  }
 
   React.useEffect(() => {
     //Loads and sets data onstart
@@ -183,25 +160,26 @@ const Main = () => {
           ? localStorage.getItem("playlistH")
           : "true",
       );
-      setMode(
-        localStorage.getItem("mode") !== null
-          ? parseInt(localStorage.getItem("mode"))
-          : 0,
-      );
-      setSongList(
-        localStorage.getItem("playlistBocchi") !== null
-          ? JSON.parse(localStorage.getItem("playlistBocchi"))
-          : [[], []],
-      );
+      const storedMode = Number(localStorage.getItem("gakumas-mode"));
+      const initialMode = [0, 1, 2].includes(storedMode) ? storedMode : 0;
+      const storedLists = JSON.parse(localStorage.getItem("gakumas-playlists"));
+      const playlists = [0, 1].map((index) => {
+        const ids = storedLists?.[index];
+        return Array.isArray(ids) ? Array.from(new Set(ids.filter((id) => songsById.has(id)))) : [];
+      });
+      setMode(initialMode);
+      setSongList(playlists);
+      const entries = getPlaylistSongs(initialMode, playlists);
+      if (entries.length) setSongId(entries[Math.floor(Math.random() * entries.length)].id);
       setHasLyrics(
-        localStorage.getItem("lyricsBocchi") !== null
-          ? localStorage.getItem("lyricsBocchi")
+        localStorage.getItem("gakumas-lyrics") !== null
+          ? localStorage.getItem("gakumas-lyrics")
           : "true",
       );
-      if (localStorage.getItem("bocchi-14") !== null) {
-        let temp14 = JSON.parse(localStorage.getItem("bocchi-14"));
-        setReplay(temp14[0]);
-        setShuffle(temp14[1]);
+      if (localStorage.getItem("gakumas-playback") !== null) {
+        const [storedReplay, storedShuffle] = JSON.parse(localStorage.getItem("gakumas-playback"));
+        setReplay(storedReplay === true);
+        setShuffle(storedShuffle === true);
       } else {
         setReplay(false);
         setShuffle(true);
@@ -216,13 +194,13 @@ const Main = () => {
       setPlaylist("true");
       localStorage.setItem("playlistH", "true");
       setMode(0);
-      localStorage.setItem("mode", 0);
+      localStorage.setItem("gakumas-mode", 0);
       setSongList([[], []]);
-      localStorage.setItem("playlistBocchi", JSON.stringify([[], []]));
+      localStorage.setItem("gakumas-playlists", JSON.stringify([[], []]));
       setReplay(false);
       setShuffle(true);
-      localStorage.setItem("bocchi-14", JSON.stringify([true, false]));
-      localStorage.setItem("lyricsBocchi", "true");
+      localStorage.setItem("gakumas-playback", JSON.stringify([false, true]));
+      localStorage.setItem("gakumas-lyrics", "true");
     }
   }, []);
 
@@ -257,16 +235,14 @@ const Main = () => {
   return (
     <div
       className="Main"
-      style={{ backgroundColor: backgroundColor }}
+      style={{ backgroundColor, "--song-accent": lineColor }}
     >
       {audioVis === "true" ? (
         <AudioVisualizer lineColor={lineColor} />
       ) : null}
       <img
         className="mainImage"
-        src={`./assets/covers/${
-          toFilename(SongData[songIndex].single ?? SongData[songIndex].album ?? SongData[songIndex].name)
-        }.jpg`}
+        src={assetUrl(song.coverPath)}
         alt=""
         style={{ boxShadow: "1px 1px 12px #150625" }}
       />
@@ -277,15 +253,17 @@ const Main = () => {
         playlistHandler={playlistHandler}
         changeSong={changeSong}
         visualizerHandler={visualizerHandler}
-        songIndex={songIndex}
         lyricsHandler={lyricsHandler}
       />
       {playlist === "true" ? (
         <Playlist
           textSize={textSize}
           uiVolume={uiVolume}
-          songIndex={songIndex}
-          changeId={changeId}
+          song={song}
+          visibleSongs={visibleSongs}
+          idolId={idolId}
+          setIdolId={setIdolId}
+          changeId={setSongId}
           songList={songList}
           changeMode={changeMode}
           mode={mode}
@@ -299,7 +277,7 @@ const Main = () => {
       ) : null}
       {clock === "true" ? (
         <Clock
-          textShadow={SongData[songIndex].clockTextShadow}
+          textShadow={song.clockTextShadow}
           textSize={textSize}
           use24HourClock={use24HourClock}
           showSeconds={showSeconds}
@@ -308,9 +286,10 @@ const Main = () => {
       {player === "true" ? (
         <Player
           uiVolume={uiVolume}
-          playerTextShadow={SongData[songIndex].playerTextShadow}
-          songIndex={songIndex}
+          playerTextShadow={song.playerTextShadow}
+          song={song}
           changeSong={changeSong}
+          hasQueue={visibleSongs.length > 0}
           shuffle={shuffle}
           replay={replay}
           reShuffle={reShuffle}
@@ -321,9 +300,9 @@ const Main = () => {
         />
       ) : null}
       {
-        hasLyrics === "true" && (
+        hasLyrics === "true" && song.lyrics && (
           <Lyrics
-            songIndex={songIndex}
+            song={song}
             audioRef={audioRef}
             uiVolume={uiVolume}
             lyricsDisplay={lyricsDisplay}

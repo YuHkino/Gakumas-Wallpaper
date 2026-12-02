@@ -8,7 +8,7 @@ const Navigation = (props) => {
     setActivate(!activate);
     keyPress.src = "./assets/audios/notes.mp3";
     keyPress.volume = props.uiVolume;
-    keyPress.play();
+    keyPress.play().catch(() => {});
   };
   return (
     <div>
@@ -20,7 +20,6 @@ const Navigation = (props) => {
           playlistHandler={props.playlistHandler}
           visualizerHandler={props.visualizerHandler}
           changeSong={props.changeSong}
-          songIndex={props.songIndex}
           lyricsHandler={props.lyricsHandler}
         />
       ) : null}

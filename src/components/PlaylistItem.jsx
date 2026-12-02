@@ -1,55 +1,41 @@
 import React from "react";
-import SongData from "./SongData.json";
-import TitleDisplay from "../TitleDisplay";
+import { getSongTitle } from "../catalog";
 
 const PlaylistItem = (props) => {
   let keypress = new Audio();
   const clickHandle = () => {
-    props.changeId(props.id - 1);
+    props.changeId(props.song.id);
     keypress.src = "./assets/audios/keypress.mp3";
     keypress.volume = props.uiVolume;
-    keypress.play();
+    keypress.play().catch(() => {});
   };
 
-  let title;
-  
-  switch (props.titleDisplay)
-  {
-    default:
-    case TitleDisplay.English:
-      title = SongData[props.id - 1].name;
-      break;
-    case TitleDisplay.Original:
-      title = SongData[props.id - 1].nameOriginal ?? SongData[props.id - 1].name;
-      break;
-    case TitleDisplay.Romanized:
-      title = SongData[props.id - 1].nameRomanized ?? SongData[props.id - 1].name;
-      break;
-  }
-
+  const title = getSongTitle(props.song, props.titleDisplay);
 
   return (
     <div className="playlist-item">
-      <p
+      <button
+        title={`${title} · ${props.song.idolName}`}
+        className="playlist-song"
         onClick={clickHandle}
         style={{
           opacity: ".85",
           borderBottom: `3px solid ${props.lineColor}`,
           backgroundColor:
-            props.songIndex === props.id - 1
+            props.active
               ? props.lineColor
               : `transparent`,
           padding: `5px`,
           color:
-            props.songIndex === props.id - 1
+            props.active
               ? props.backgroundColor
               : "white",
-          fontWeight: props.songIndex === props.id - 1 ? "500" : "normal",
-          borderRadius: props.songIndex === props.id - 1 ? "5px" : "0px",
+          fontWeight: props.active ? "500" : "normal",
+          borderRadius: props.active ? "5px" : "0px",
         }}
       >
         {props.index}. {title}
-      </p>
+      </button>
     </div>
   );
 };

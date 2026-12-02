@@ -1,11 +1,11 @@
 import React from "react";
-import SongData from "./SongData.json";
 import { MultipleLrc, useRecoverAutoScrollImmediately } from "react-lrc";
-import { toFilename } from "../helpers";
 import LyricsDisplay from "../LyricsDisplay";
 
 const Lyrics = (props) => {
-  const [lyrics, setLyrics] = React.useState(["", ""]);
+  const lyrics = props.lyricsDisplay === LyricsDisplay.Both
+    ? [props.song.lyrics.original ?? "", props.song.lyrics.romanized ?? ""]
+    : [props.song.lyrics[props.lyricsDisplay] ?? ""];
   const [currentTime, setCurrentTime] = React.useState(0);
   const [windowTextSize, setWindowTextSize] = React.useState(1);
   const { signal, recoverAutoScrollImmediately } = useRecoverAutoScrollImmediately();
@@ -18,34 +18,6 @@ const Lyrics = (props) => {
     audio.addEventListener("timeupdate", updateCurrentTime);
     return () => audio.removeEventListener("timeupdate", updateCurrentTime);
   }, [])
-
-  React.useEffect(() => {
-    const abortController = new AbortController();
-    const newLyrics = ["", ""];
-    const lrcFetches = [];
-
-    if (props.lyricsDisplay === LyricsDisplay.Both) {
-      lrcFetches.push(fetch(`./assets/lyrics/original/${toFilename(SongData[props.songIndex].name)}.lrc`, { signal: abortController.signal }));
-      lrcFetches.push(fetch(`./assets/lyrics/romanized/${toFilename(SongData[props.songIndex].name)}.lrc`, { signal: abortController.signal }));
-    }
-    else {
-      lrcFetches.push(fetch(`./assets/lyrics/${props.lyricsDisplay}/${toFilename(SongData[props.songIndex].name)}.lrc`, { signal: abortController.signal }));
-    }
-
-    Promise.all(lrcFetches)
-      .then(responses => Promise.all(responses.map(r => r.text())))
-      .then(lrcs => {
-        lrcs.forEach((lrc, i) => newLyrics[i] = lrc.replace(/\r\n/g, '\n').replace(/\r/g, '\n'));
-        setLyrics(newLyrics);
-      })
-      .catch(function (err) {
-        if (err.name !== "AbortError")
-          console.error(` Err: ${err}`);
-      });
-    return () => {
-      abortController.abort();
-    };
-  }, [props.songIndex, props.lyricsDisplay])
 
   React.useLayoutEffect(() => {
     const updateWindowTextSize = () => {
@@ -66,7 +38,7 @@ const Lyrics = (props) => {
     recoverAutoScrollImmediately();
     keyPress.src = "./assets/audios/keypress.mp3";
     keyPress.volume = props.uiVolume;
-    keyPress.play();
+    keyPress.play().catch(() => {});
   }
 
   const lineRenderer = ({ active, line: { children, startMillisecond } }) =>

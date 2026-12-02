@@ -7,7 +7,7 @@ const Optionbar = (props) => {
     props.changeSong(true);
     keypress.src = "./assets/audios/keypress.mp3";
     keypress.volume = props.uiVolume;
-    keypress.play();
+    keypress.play().catch(() => {});
   };
 
   const onPress = (e) => {
@@ -25,7 +25,7 @@ const Optionbar = (props) => {
     }
     keypress.src = "./assets/audios/keypress.mp3";
     keypress.volume = props.uiVolume;
-    keypress.play();
+    keypress.play().catch(() => {});
   };
 
   return (

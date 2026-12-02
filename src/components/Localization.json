@@ -1,20 +1,28 @@
 {
-    "en-us": {
-        "default": "Default",
-        "playlistNumber": "Playlist %d",
-        "removeCurrentSong": "Remove Current Song"
-    },
-    "es-es": {
-        "default": "Por defecto",
-        "playlistNumber": "Playlist %d"
-    },
-    "ja-jp": {
-        "default": "既定",
-        "playlistNumber": "プレイリスト %d"
-    },
-    "zh-chs": {
-        "default": "默认歌单",
-        "playlistNumber": "歌单 %d",
-        "removeCurrentSong": "从歌单移除当前歌曲"
-    }
+  "en-us": {
+    "default": "Default",
+    "playlistNumber": "Playlist %d",
+    "removeCurrentSong": "Remove Current Song",
+    "allIdols": "All idols",
+    "emptyPlaylist": "No songs"
+  },
+  "es-es": {
+    "default": "Por defecto",
+    "playlistNumber": "Playlist %d",
+    "allIdols": "Todos los ídolos",
+    "emptyPlaylist": "No hay canciones"
+  },
+  "ja-jp": {
+    "default": "既定",
+    "playlistNumber": "プレイリスト %d",
+    "allIdols": "すべてのアイドル",
+    "emptyPlaylist": "曲がありません"
+  },
+  "zh-chs": {
+    "default": "默认歌单",
+    "playlistNumber": "歌单 %d",
+    "removeCurrentSong": "从歌单移除当前歌曲",
+    "allIdols": "全部偶像",
+    "emptyPlaylist": "没有符合条件的歌曲"
+  }
 }
