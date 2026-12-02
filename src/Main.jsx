@@ -1,5 +1,6 @@
 import React from "react";
 import Navigation from "./components/Navigation";
+import CopyrightCredits from "./components/CopyrightCredits";
 import Clock from "./components/Clock";
 import Player from "./components/Player";
 import AudioVisualizer from "./components/AudioVisualizer";
@@ -312,6 +313,7 @@ const Main = () => {
           />
         )
       }
+      <CopyrightCredits language={language} backgroundColor={backgroundColor} />
    </div>
   );
 };
