@@ -1,10 +1,10 @@
 # Gakumas-Wallpaper
 
-基于 OriginalCube 的网页壁纸制作的学园偶像大师主题播放器，沿用 React 18、Create React App 和 Tailwind CSS。界面保留中央封面、右侧歌单、时钟、播放控件和原有图标动画。角色名单取自学园偶像大师官网角色页，收录 14 位偶像。每个角色附一首合成音占位曲和一张原创测试封面。该复刻项目由GPT生成。[官方角色页](https://gakuen.idolmaster-official.jp/idol/)
+基于 OriginalCube 的网页壁纸制作的学园偶像大师主题播放器，沿用 React 18、Create React App 和 Tailwind CSS。界面保留中央封面、右侧歌单、时钟、播放控件和原有图标动画。角色名单取自学园偶像大师官网角色页，收录 14 位偶像，其中 6 位已收录共 29 首歌曲。[官方角色页](https://gakuen.idolmaster-official.jp/idol/) · [更新记录](./CHANGELOG.md)
 
 ## 安装、运行和构建
 
-使用 Node.js 22 和 pnpm 8.15.9。仓库沿用原项目的 v6 锁文件。
+使用 Node.js 22 和 pnpm 8.15.9。仓库提供曲库清单、封面和歌词。播放完整曲库需要先在本地补齐歌曲音频，文件放在 `public/assets/songs/`，路径见 `src/components/SongData.json` 的 `audioPath`。该目录由 Git 忽略。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -45,11 +45,19 @@ pnpm build
 - `name` 是默认标题，可直接填写中文或日文。`nameOriginal` 和 `nameRomanized` 可选，Wallpaper Engine 可在设置中选择显示方式。字体使用系统中日韩字体回退，Windows 可使用微软雅黑、游ゴシック或 Meiryo。
 - `audioPath` 和 `coverPath` 都相对于 `public/`，从 `assets/` 开始，并与实际文件名的大小写一致。名称、封面和音频文件可以各自独立，同一素材也可以复用。MP3 和 JPEG 是示例配置使用的格式。
 - `backgroundColor` 控制背景，`lineColor` 控制歌单边框、选中项、进度条和频谱。可使用十六进制或 `rgba(...)` 颜色。Wallpaper Engine 的颜色覆盖设置优先。
-- 如需使用原版已有的歌词面板，可在歌曲中填入可选的 `lyrics.original` 或 `lyrics.romanized` LRC 文本字符串，用 `\n` 表示换行。占位歌曲无歌词。
+- 如需使用歌词面板，可在歌曲中填入可选的 `lyrics.original` 或 `lyrics.romanized` LRC 文本字符串，用 `\n` 表示换行。
+
+封面建议使用清晰的方形原图，高 DPI 显示器可选 1600×1600 或 2048×2048。替换已有封面时，更新该歌曲的 coverPath。
+
+给新封面配色时，逐张参考插画主体、整体氛围和壁纸预览，选定背景色和强调色后填入曲库。背景亮度以封面、歌词和播放控件都容易辨认为准。
+
+收到音频和歌词后，按曲名、演唱者与歌曲时长核对配对，查找对应发行版本的高清封面，逐张选配色并写入本地曲库。重新构建后检查播放、同步歌词和封面引用。
 
 保留至少一首可播放的歌曲。修改完数据或素材后重新构建。歌单里的「全部偶像」下拉框可筛选默认歌单和两套自定义歌单。切换筛选时当前曲目继续播放，上一首、下一首和自动续播使用筛选后的队列。自定义歌单、音量和界面显示设置保存在当前浏览器或壁纸的本地存储。本项目使用全新的曲库和歌曲 ID，首次运行时从空的自定义歌单开始。
 
 ## 部署到 GitHub Pages
+
+部署可播放的版本前，需要另外准备网页可访问的音频。把完整原始曲库打包进站点会超过 GitHub Pages 的 1 GB 容量限制。完整曲库可按下节在 Wallpaper Engine 本地使用。[GitHub Pages 容量限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
 
 1. 将当前源码放入自己的 GitHub 仓库。如需公开发布，请使用当前文件创建干净的仓库历史，并检查所含媒体的授权。
 2. 在仓库 **Settings → Pages → Build and deployment** 中选择 **GitHub Actions**。
@@ -66,32 +74,9 @@ pnpm build
 
 ## 素材和许可证
 
-正式曲库需要自行准备有相应使用权限的音乐、专辑封面或角色图。公开部署或发布到创意工坊前，请分别确认其分发权限。本仓库中的测试音频、封面和图标均为本次制作的占位素材。
+添加歌曲时请准备有相应使用权限的音乐、歌词和专辑封面。公开部署或发布到创意工坊前，请分别确认其分发权限。
 
 代码沿用 MIT 许可证，保留原作者 Lance Miraflor（OriginalCube）的版权声明。鸣谢 Joehu、Fruity Trump、Angelcr 和 MRKM。 [原项目](https://github.com/OriginalCube/Bocchi-Wallpaper) · [MIT 许可证](./LICENSE)
-
-## 在网页上预览歌曲导入
-
-展开右上角的设置，点底部的「音符＋」。选择角色后，可以点「试用示例」或选择自己的音频，查看曲名、封面和自动提取的两种颜色。文件仅在当前浏览器处理。要保存歌曲或修改仓库，请使用下方的本地管理页。
-
-## 用本地管理页导入歌曲
-
-本地导入工具需要 Python 3.11+ 和 FFmpeg。安装 FFmpeg 后，确认终端可以运行 `ffmpeg -version` 和 `ffprobe -version`。构建并启动管理服务：
-
-```sh
-pnpm build
-python scripts/import_server.py
-```
-
-打开 `http://127.0.0.1:8765/`，展开右上角设置，点击底部的「音符＋」。选择角色，然后点选或拖入音频。支持 MP3、FLAC、M4A、WAV、OGG 和 Opus，单文件上限 100 MiB。
-
-工具读取标签曲名及内嵌封面。没有曲名时使用文件名，没有内嵌封面时使用该角色已有的封面或项目默认图。预览里的曲名和两种主题色可手动调整，也可以换用自己的 JPEG、PNG 或 WebP 封面（最大 10 MiB）。更换封面后会重新取色。只有点击「保存到曲库」才会写入文件：
-
-- 音频保存到 `public/assets/songs/<角色ID>/`。
-- 提取出的封面或自选封面保存到 `public/assets/covers/<角色ID>/`，备用封面则复用已有文件。
-- `src/components/SongData.json` 追加一条记录。同一角色重复导入字节完全相同的音频会被提示。
-
-保存后再次运行 `pnpm build` 并刷新页面，即可试听新曲。管理服务只监听本机，GitHub Pages 上的导入入口仅用于浏览器预览，Wallpaper Engine 壁纸隐藏该入口。要发布已获授权的素材，可检查生成的文件，再用 GitHub Desktop 或 Git 提交。
 
 ## Copyright & Disclaimer / 版权声明与免责声明
 

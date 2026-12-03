@@ -40,6 +40,7 @@ const Main = () => {
   const [audio] = React.useState(() => new Audio());
   const audioRef = React.useRef(audio);
   const song = songsById.get(songId);
+  const showLyrics = hasLyrics === "true" && (song.lyrics?.original || song.lyrics?.romanized);
   const visibleSongs = React.useMemo(
     () => getPlaylistSongs(mode, songList, idolId),
     [mode, songList, idolId],
@@ -80,9 +81,9 @@ const Main = () => {
   };
 
   const lyricsHandler = () => {
-    //Toggles the lyrics
-    setHasLyrics(hasLyrics === "true" ? "false" : "true");
-    localStorage.setItem("gakumas-lyrics", hasLyrics === "true" ? "false" : "true");
+    const next = hasLyrics === "true" ? "false" : "true";
+    setHasLyrics(next);
+    localStorage.setItem("gakumas-lyrics", next);
   };
 
   const reShuffle = (x, y) => {
@@ -248,7 +249,6 @@ const Main = () => {
         style={{ boxShadow: "1px 1px 12px #150625" }}
       />
       <Navigation
-        backgroundColor={backgroundColor}
         uiVolume={uiVolume}
         playerHandler={playerHandler}
         clockHandler={clockHandler}
@@ -302,8 +302,9 @@ const Main = () => {
         />
       ) : null}
       {
-        hasLyrics === "true" && song.lyrics && (
+        showLyrics && (
           <Lyrics
+            key={song.id}
             song={song}
             audioRef={audioRef}
             uiVolume={uiVolume}

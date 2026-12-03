@@ -3,14 +3,15 @@ import { MultipleLrc, useRecoverAutoScrollImmediately } from "react-lrc";
 import LyricsDisplay from "../LyricsDisplay";
 
 const Lyrics = (props) => {
+  const { original, romanized } = props.song.lyrics ?? {};
   const lyrics = props.lyricsDisplay === LyricsDisplay.Both
-    ? [props.song.lyrics.original ?? "", props.song.lyrics.romanized ?? ""]
-    : [props.song.lyrics[props.lyricsDisplay] ?? ""];
-  const [currentTime, setCurrentTime] = React.useState(0);
+    ? [original, romanized].filter(Boolean)
+    : [props.song.lyrics?.[props.lyricsDisplay] ?? original ?? romanized].filter(Boolean);
+  const [currentTime, setCurrentTime] = React.useState(() => props.audioRef.current.currentTime * 1000);
   const [windowTextSize, setWindowTextSize] = React.useState(1);
   const { signal, recoverAutoScrollImmediately } = useRecoverAutoScrollImmediately();
   const audioRef = React.useRef(props.audioRef.current);
-  let keyPress = new Audio();
+  const [keyPress] = React.useState(() => new Audio());
 
   React.useEffect(() => {
     const audio = audioRef.current;

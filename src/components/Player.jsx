@@ -6,12 +6,11 @@ const Player = (props) => {
   const [keypress] = React.useState(() => new Audio());
   const [userPaused, setUserPaused] = React.useState(true);
   const [trackProgress, setProgress] = React.useState(0);
-  const [volume, setVolume] = React.useState(() => {
+  const scrub = React.useRef(null);
+  const [volumePercent, setVolumePercent] = React.useState(() => {
     const storedVolume = Number(localStorage.getItem("volume") ?? 0.2);
-    return storedVolume >= 0 && storedVolume <= 1 ? storedVolume : 0.2;
+    return storedVolume >= 0 && storedVolume <= 1 ? Math.round(storedVolume * 100) : 20;
   });
-  const [volumeBarOpacity, setVolumeBarOpacity] = React.useState(0);
-  const volumeBarFadeTimeoutId = React.useRef(null);
   const [duration, setDuration] = React.useState(0);
 
   const audioRef = React.useRef(props.audioRef.current);
@@ -23,14 +22,37 @@ const Player = (props) => {
     keypress.play().catch(() => {});
   };
 
-  const onScrub = (value) => {
-    // Clear any timers already running
-    audioRef.current.currentTime = value;
+  const seekTo = (value) => {
+    const audio = audioRef.current;
+    audio.currentTime = value;
+    setProgress(audio.currentTime);
   };
 
-  const onScrubEnd = () => {
-    // If not already playing, start
-    setUserPaused(false);
+  const onScrub = (value) => {
+    if (!scrub.current) {
+      seekTo(value);
+      return;
+    }
+    scrub.current.position = value;
+    setProgress(value);
+  };
+
+  const startScrub = (event) => {
+    if (event.button !== 0 || scrub.current) return;
+    scrub.current = { pointerId: event.pointerId, position: null };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const finishScrub = (event) => {
+    const pending = scrub.current;
+    if (!pending || pending.pointerId !== event.pointerId) return;
+    scrub.current = null;
+    if (event.type === "pointerup" && pending.position !== null) {
+      seekTo(pending.position);
+      setUserPaused(false);
+    } else {
+      setProgress(audioRef.current.currentTime);
+    }
   };
 
   const prevButton = () => {
@@ -63,26 +85,9 @@ const Player = (props) => {
     clickAudio();
   };
 
-  const lessVolume = () => {
-    if (volume - 0.1 > 0) {
-      setVolume(Math.round((volume - 0.1) * 10) / 10);
-    } else {
-      setVolume(0);
-    }
+  const adjustVolume = (amount) => {
+    setVolumePercent((current) => Math.min(100, Math.max(0, current + amount)));
     clickAudio();
-    setVolumeBarOpacity(1);
-    clearTimeout(volumeBarFadeTimeoutId.current);
-    volumeBarFadeTimeoutId.current = setTimeout(() => setVolumeBarOpacity(0), 2000);
-  };
-
-  const addVolume = () => {
-    if (volume < 1) {
-      setVolume(Math.round((volume + 0.1) * 10) / 10);
-    }
-    clickAudio();
-    setVolumeBarOpacity(1);
-    clearTimeout(volumeBarFadeTimeoutId.current);
-    volumeBarFadeTimeoutId.current = setTimeout(() => setVolumeBarOpacity(0), 2000);
   };
 
   const onReplay = () => {
@@ -96,12 +101,14 @@ const Player = (props) => {
   };
 
   React.useEffect(() => {
+    const volume = volumePercent / 100;
     audioRef.current.volume = volume;
     localStorage.setItem("volume", volume);
-  }, [volume]);
+  }, [volumePercent]);
 
   React.useEffect(() => {
     const audio = audioRef.current;
+    scrub.current = null;
     audio.pause();
     audio.src = assetUrl(audioPath);
     setProgress(0);
@@ -122,10 +129,7 @@ const Player = (props) => {
 
   React.useEffect(() => {
     const audio = audioRef.current;
-    return () => {
-      clearTimeout(volumeBarFadeTimeoutId.current);
-      audio.pause();
-    };
+    return () => audio.pause();
   }, []);
 
   //July 2023 Resizing Update
@@ -146,9 +150,15 @@ const Player = (props) => {
 
   React.useEffect(() => {
     const audio = audioRef.current;
-    const updateProgress = () => setProgress(Math.floor(audio.currentTime))
+    const updateProgress = () => {
+      if (!scrub.current && !audio.seeking) setProgress(audio.currentTime);
+    };
     audio.addEventListener("timeupdate", updateProgress);
-    return () => audio.removeEventListener("timeupdate", updateProgress);
+    audio.addEventListener("seeked", updateProgress);
+    return () => {
+      audio.removeEventListener("timeupdate", updateProgress);
+      audio.removeEventListener("seeked", updateProgress);
+    };
   }, [])
 
   React.useEffect(() => {
@@ -198,16 +208,21 @@ const Player = (props) => {
           <div className="text-right flex-1">{toReadableTime(trackProgress)}</div>
           <input
             type="range"
-            step="1"
+            step="any"
             min="0"
             value={trackProgress}
             max={duration}
             disabled={!duration}
             aria-label="播放进度"
+            aria-valuetext={toReadableTime(trackProgress)}
             className="audio-progress"
-            onChange={(e) => onScrub(e.target.value)}
-            onClick={onScrubEnd}
-            onKeyUp={onScrubEnd}
+            onChange={(event) => onScrub(event.target.valueAsNumber)}
+            onPointerDown={startScrub}
+            onPointerUp={finishScrub}
+            onPointerCancel={finishScrub}
+            onLostPointerCapture={finishScrub}
+            onClick={() => setUserPaused(false)}
+            onKeyUp={() => setUserPaused(false)}
           />
           <div className="text-left flex-1">{toReadableTime(duration)}</div>
         </div>
@@ -225,7 +240,7 @@ const Player = (props) => {
           />
           <img
             className="audioIcon"
-            onClick={lessVolume}
+            onClick={() => adjustVolume(-10)}
             alt=""
             src="./assets/icons/volumeMinus.png"
           />
@@ -258,7 +273,7 @@ const Player = (props) => {
           />
           <img
             className="audioIcon"
-            onClick={addVolume}
+            onClick={() => adjustVolume(10)}
             alt=""
             src="./assets/icons/volumePlus.png"
           />
@@ -274,20 +289,19 @@ const Player = (props) => {
             }
           />{" "}
         </div>
-        <div
-            className="flex items-center justify-center"
-            style={{ opacity: volumeBarOpacity, transition: "opacity 0.5s ease-out", marginTop: "10px" }}
-        >
-          <div style={{ width: "50px"}}></div>
-          <div className="volume-bar">
-            <div
-              className="volume-bar-current"
-              style={{width: `${volume * 100}%`}}>
-            </div>
-          </div>
-          <div style={{ width: "50px"}}>
-            {Math.round(volume * 100)}%
-          </div>
+        <div className="volume-controls">
+          <input
+            type="range"
+            className="volume-bar"
+            min="0"
+            max="100"
+            step="1"
+            value={volumePercent}
+            aria-label="音量"
+            aria-valuetext={`${volumePercent}%`}
+            onChange={(event) => setVolumePercent(event.target.valueAsNumber)}
+          />
+          <span className="volume-value" aria-hidden="true">{volumePercent}%</span>
         </div>
       </div>
     </div>

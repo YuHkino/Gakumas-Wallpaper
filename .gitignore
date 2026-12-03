@@ -11,6 +11,9 @@
 # production
 /build
 
+# Local song audio
+/public/assets/songs/
+
 # misc
 .DS_Store
 .env.local

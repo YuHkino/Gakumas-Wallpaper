@@ -71,18 +71,6 @@ const Optionbar = (props) => {
         alt=""
         className="optionIcon opacity-80"
       />
-      {props.onImport && (
-        <button
-          type="button"
-          className="optionIcon song-import-icon opacity-80"
-          title="导入歌曲"
-          aria-label="导入歌曲"
-          onClick={props.onImport}
-          ref={props.importButton}
-        >
-          <img src="./assets/icons/songImport.png" alt="" />
-        </button>
-      )}
     </div>
   );
 };
