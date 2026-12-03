@@ -37,6 +37,16 @@ jobs:
       - name: Verify song audio is absent
         run: test ! -d build/assets/songs
 
+      - name: Set up Python for cover conversion
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Optimize preview covers
+        run: |
+          python -m pip install --disable-pip-version-check Pillow==12.2.0
+          python scripts/prepare_pages_covers.py build
+
       - name: Upload static files as artifact
         uses: actions/upload-pages-artifact@v3
         with:

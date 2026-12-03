@@ -4,7 +4,7 @@ import CopyrightCredits from "./components/CopyrightCredits";
 import Clock from "./components/Clock";
 import Player from "./components/Player";
 import AudioVisualizer from "./components/AudioVisualizer";
-import { assetUrl, getPlaylistSongs, songsById, songs } from "./catalog";
+import { getCoverUrl, getPlaylistSongs, songsById, songs } from "./catalog";
 import Localization from "./components/Localization.json";
 import Playlist from "./components/Playlist";
 import TitleDisplay from "./TitleDisplay";
@@ -50,6 +50,21 @@ const Main = () => {
 
   const backgroundColor = overrideBackgroundColor ? customBackgroundColor : song.backgroundColor;
   const lineColor = overrideLineColor ? customLineColor : song.lineColor;
+
+  const preloadAdjacentCovers = () => {
+    const index = visibleSongs.findIndex((entry) => entry.id === songId);
+    const count = visibleSongs.length;
+    if (index < 0 || count < 2) return;
+    const adjacent = new Set([
+      visibleSongs[(index - 1 + count) % count],
+      visibleSongs[(index + 1) % count],
+    ]);
+    adjacent.forEach((entry) => {
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.src = getCoverUrl(entry.coverPath, true);
+    });
+  };
 
   const translate = (key, ...args) => {
     const fallbackLanguage = Localization["en-us"];
@@ -246,7 +261,8 @@ const Main = () => {
       ) : null}
       <img
         className="mainImage"
-        src={assetUrl(song.coverPath)}
+        src={getCoverUrl(song.coverPath, pagesPreview)}
+        onLoad={pagesPreview ? preloadAdjacentCovers : undefined}
         alt=""
         style={{ boxShadow: "1px 1px 12px #150625" }}
       />

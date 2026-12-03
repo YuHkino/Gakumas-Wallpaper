@@ -131,20 +131,24 @@ const Playlist = (props) => {
             border: `2px solid ${props.lineColor}`,
           }}
         >
-          <div
+          <button
+            type="button"
+            aria-label="上一页"
             className="playlist-scroll-img"
             onClick={() => onPages(-1)}
             style={{ top: "12%" }}
           >
             <img src="./assets/icons/upBar.png" alt="" />
-          </div>
-          <div
+          </button>
+          <button
+            type="button"
+            aria-label="下一页"
             className="playlist-scroll-img"
             onClick={() => onPages(1)}
             style={{ bottom: "10%" }}
           >
             <img src="./assets/icons/downBar.png" alt="" />
-          </div>
+          </button>
         </div>
       </div>
       <div

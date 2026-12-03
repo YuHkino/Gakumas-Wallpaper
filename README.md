@@ -1,6 +1,6 @@
 # Gakumas-Wallpaper
 
-基于 OriginalCube 的网页壁纸制作的学园偶像大师主题播放器，沿用 React 18、Create React App 和 Tailwind CSS。界面保留中央封面、右侧歌单、时钟、播放控件和原有图标动画。角色名单取自学园偶像大师官网角色页，收录 14 位偶像，其中 6 位已收录共 29 首歌曲。[官方角色页](https://gakuen.idolmaster-official.jp/idol/) · [更新记录](./CHANGELOG.md)
+基于 OriginalCube 的网页壁纸制作的学园偶像大师主题播放器，沿用 React 18、Create React App 和 Tailwind CSS。界面保留中央封面、右侧歌单、时钟、播放控件和原有图标动画。角色名单取自学园偶像大师官网角色页，收录 14 位偶像，曲库共 67 首歌曲。[官方角色页](https://gakuen.idolmaster-official.jp/idol/) · [更新记录](./CHANGELOG.md)
 
 ## 安装、运行和构建
 
@@ -57,7 +57,7 @@ pnpm build
 
 ## 部署到 GitHub Pages
 
-GitHub Pages 发布封面、歌词和歌单展示版。可以切换曲目、浏览歌词、管理自定义歌单和查看时钟。歌曲播放和与播放进度相关的功能在展示版关闭。完整曲库可按下节在 Wallpaper Engine 本地播放。
+GitHub Pages 发布封面、歌词和歌单展示版。可以切换曲目、浏览歌词、管理自定义歌单和查看时钟。歌曲播放和与播放进度相关的功能在展示版关闭。部署时将封面副本转为最长边 1440 像素的 WebP，本地 Wallpaper Engine 构建继续使用原始封面。
 
 1. 将当前源码放入自己的 GitHub 仓库。如需公开发布，请使用当前文件创建干净的仓库历史，并检查所含媒体的授权。
 2. 在仓库 **Settings → Pages → Build and deployment** 中选择 **GitHub Actions**。

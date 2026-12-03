@@ -26,3 +26,7 @@ export function getSongTitle(song, display) {
 export function assetUrl(path) {
   return "./" + path.split("/").map(encodeURIComponent).join("/");
 }
+
+export function getCoverUrl(path, preview) {
+  return assetUrl(preview ? path.replace(/\.[^./]+$/, ".webp") : path);
+}
