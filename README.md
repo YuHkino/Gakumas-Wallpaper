@@ -1,5 +1,7 @@
 # Gakumas-Wallpaper
 
+[轻量版仓库](https://github.com/YuHkino/Gakumas-Wallpaper-Lite) · [轻量版在线播放](https://yuhkino.github.io/Gakumas-Wallpaper-Lite/)
+
 基于 OriginalCube 的网页壁纸制作的学园偶像大师主题播放器，沿用 React 18、Create React App 和 Tailwind CSS。界面保留中央封面、右侧歌单、时钟、播放控件和原有图标动画。角色名单取自学园偶像大师官网角色页，收录 14 位偶像，曲库共 67 首歌曲。[官方角色页](https://gakuen.idolmaster-official.jp/idol/) · [更新记录](./CHANGELOG.md)
 
 ## 安装、运行和构建
