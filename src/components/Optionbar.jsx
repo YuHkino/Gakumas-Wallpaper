@@ -36,13 +36,15 @@ const Optionbar = (props) => {
         alt=""
         className="optionIcon opacity-70"
       />
-      <img
-        src={`./assets/icons/darksound.png`}
-        onClick={() => onPress("vis")}
-        style={{ top: "7.5%" }}
-        alt=""
-        className="optionIcon"
-      />
+      {props.visualizerHandler && (
+        <img
+          src={`./assets/icons/darksound.png`}
+          onClick={() => onPress("vis")}
+          style={{ top: "7.5%" }}
+          alt=""
+          className="optionIcon"
+        />
+      )}
       <img
         src={`./assets/icons/darkbackground.png`}
         onClick={skipButton}

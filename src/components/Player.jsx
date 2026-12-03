@@ -2,7 +2,7 @@ import React from "react";
 import { assetUrl, getSongTitle } from "../catalog";
 import { useEffectEvent, toReadableTime } from "../helpers";
 
-const Player = (props) => {
+const PlaybackPlayer = (props) => {
   const [keypress] = React.useState(() => new Audio());
   const [userPaused, setUserPaused] = React.useState(true);
   const [trackProgress, setProgress] = React.useState(0);
@@ -308,4 +308,26 @@ const Player = (props) => {
   );
 };
 
-export default Player;
+const TrackPreview = ({ song, titleDisplay, textSize, changeSong, hasQueue, shuffle, reShuffle }) => (
+  <div className="player">
+    <p className="playerText" style={{ fontSize: `${textSize}rem` }}>
+      {getSongTitle(song, titleDisplay)}
+    </p>
+    <p>网页预览 · 歌曲播放关闭</p>
+    <div className="preview-controls">
+      <button type="button" onClick={() => changeSong(false)} disabled={!hasQueue}>
+        上一首
+      </button>
+      <button type="button" onClick={() => reShuffle("shuffle", !shuffle)} aria-pressed={shuffle}>
+        随机切换
+      </button>
+      <button type="button" onClick={() => changeSong(true)} disabled={!hasQueue}>
+        下一首
+      </button>
+    </div>
+  </div>
+);
+
+export default function Player({ preview, ...props }) {
+  return preview ? <TrackPreview {...props} /> : <PlaybackPlayer {...props} />;
+}

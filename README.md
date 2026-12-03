@@ -57,7 +57,7 @@ pnpm build
 
 ## 部署到 GitHub Pages
 
-部署可播放的版本前，需要另外准备网页可访问的音频。把完整原始曲库打包进站点会超过 GitHub Pages 的 1 GB 容量限制。完整曲库可按下节在 Wallpaper Engine 本地使用。[GitHub Pages 容量限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+GitHub Pages 发布封面、歌词和歌单展示版。可以切换曲目、浏览歌词、管理自定义歌单和查看时钟。歌曲播放和与播放进度相关的功能在展示版关闭。完整曲库可按下节在 Wallpaper Engine 本地播放。
 
 1. 将当前源码放入自己的 GitHub 仓库。如需公开发布，请使用当前文件创建干净的仓库历史，并检查所含媒体的授权。
 2. 在仓库 **Settings → Pages → Build and deployment** 中选择 **GitHub Actions**。

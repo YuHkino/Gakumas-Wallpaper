@@ -13,6 +13,8 @@ import { convertWPEColorToCSS } from "./helpers";
 import Lyrics from "./components/Lyrics";
 import util from "util";
 
+const pagesPreview = process.env.REACT_APP_PAGES_PREVIEW === "true";
+
 const Main = () => {
   const [songId, setSongId] = React.useState(songs[0].id);
   const [idolId, setIdolId] = React.useState("");
@@ -37,7 +39,7 @@ const Main = () => {
   const [overrideLineColor, setOverrideLineColor] = React.useState(false);
   const [customLineColor, setCustomLineColor] = React.useState("#ffffff");
   const [language, setLanguage] = React.useState("zh-chs");
-  const [audio] = React.useState(() => new Audio());
+  const [audio] = React.useState(() => pagesPreview ? null : new Audio());
   const audioRef = React.useRef(audio);
   const song = songsById.get(songId);
   const showLyrics = hasLyrics === "true" && (song.lyrics?.original || song.lyrics?.romanized);
@@ -239,7 +241,7 @@ const Main = () => {
       className="Main"
       style={{ backgroundColor, "--song-accent": lineColor }}
     >
-      {audioVis === "true" ? (
+      {!pagesPreview && audioVis === "true" ? (
         <AudioVisualizer lineColor={lineColor} />
       ) : null}
       <img
@@ -254,7 +256,7 @@ const Main = () => {
         clockHandler={clockHandler}
         playlistHandler={playlistHandler}
         changeSong={changeSong}
-        visualizerHandler={visualizerHandler}
+        visualizerHandler={pagesPreview ? undefined : visualizerHandler}
         lyricsHandler={lyricsHandler}
       />
       {playlist === "true" ? (
@@ -287,6 +289,7 @@ const Main = () => {
       ) : null}
       {player === "true" ? (
         <Player
+          preview={pagesPreview}
           uiVolume={uiVolume}
           playerTextShadow={song.playerTextShadow}
           song={song}

@@ -30,7 +30,12 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build project
+        env:
+          REACT_APP_PAGES_PREVIEW: 'true'
         run: pnpm run build
+
+      - name: Verify song audio is absent
+        run: test ! -d build/assets/songs
 
       - name: Upload static files as artifact
         uses: actions/upload-pages-artifact@v3

@@ -7,7 +7,9 @@ const Lyrics = (props) => {
   const lyrics = props.lyricsDisplay === LyricsDisplay.Both
     ? [original, romanized].filter(Boolean)
     : [props.song.lyrics?.[props.lyricsDisplay] ?? original ?? romanized].filter(Boolean);
-  const [currentTime, setCurrentTime] = React.useState(() => props.audioRef.current.currentTime * 1000);
+  const [currentTime, setCurrentTime] = React.useState(() =>
+    props.audioRef.current ? props.audioRef.current.currentTime * 1000 : -1,
+  );
   const [windowTextSize, setWindowTextSize] = React.useState(1);
   const { signal, recoverAutoScrollImmediately } = useRecoverAutoScrollImmediately();
   const audioRef = React.useRef(props.audioRef.current);
@@ -15,6 +17,7 @@ const Lyrics = (props) => {
 
   React.useEffect(() => {
     const audio = audioRef.current;
+    if (!audio) return;
     const updateCurrentTime = () => setCurrentTime(audio.currentTime * 1000);
     audio.addEventListener("timeupdate", updateCurrentTime);
     return () => audio.removeEventListener("timeupdate", updateCurrentTime);
@@ -55,7 +58,7 @@ const Lyrics = (props) => {
         borderRadius: active ? "5px" : "0px",
         fontSize: `${windowTextSize * props.textSize}rem`,
       }}
-      onClick={() => onLineClicked(startMillisecond)}
+      onClick={audioRef.current ? () => onLineClicked(startMillisecond) : undefined}
     >
       {
         (children[0].content !== children[1]?.content)
