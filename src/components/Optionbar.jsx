@@ -22,6 +22,8 @@ const Optionbar = (props) => {
       props.playlistHandler();
     } else if (e === "lyrics") {
       props.lyricsHandler();
+    } else if (e === "about") {
+      props.onAbout();
     }
     keypress.src = "./assets/audios/keypress.mp3";
     keypress.volume = props.uiVolume;
@@ -29,7 +31,7 @@ const Optionbar = (props) => {
   };
 
   return (
-    <div className="optionBar">
+    <div className="optionBar" id={props.id} role="group" aria-label="显示选项">
       <img
         src={`./assets/icons/darkclock.png`}
         onClick={() => onPress("clock")}
@@ -73,6 +75,18 @@ const Optionbar = (props) => {
         alt=""
         className="optionIcon opacity-80"
       />
+      <button
+        type="button"
+        ref={props.aboutRef}
+        className="optionIcon optionAbout opacity-80"
+        style={{ top: "42%" }}
+        aria-label={props.aboutLabel}
+        title={props.aboutLabel}
+        aria-haspopup="dialog"
+        onClick={() => onPress("about")}
+      >
+        <img src="./assets/icons/creditsInfo.png" alt="" draggable={false} />
+      </button>
     </div>
   );
 };

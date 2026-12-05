@@ -41,6 +41,22 @@ test("Pages exposes covers, lyrics and playlist navigation without loading song 
     expect(screen.queryByRole("slider", { name: "播放进度" })).toBeNull();
     expect(screen.queryByRole("slider", { name: "音量" })).toBeNull();
 
+    const settings = screen.getByRole("button", { name: "设置", exact: true });
+    fireEvent.click(settings);
+    const about = screen.getByRole("button", { name: "关于此壁纸" });
+    expect(screen.getByRole("group", { name: "显示选项" }).lastElementChild).toBe(about);
+    fireEvent.click(about);
+    const credits = screen.getByRole("dialog", { name: "版权与鸣谢" });
+    expect(screen.getByText(/Gakumas-Wallpaper · 版本/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "日本語" }));
+    expect(screen.getByRole("dialog", { name: "著作権・クレジット" })).toBe(credits);
+    fireEvent.click(screen.getByRole("button", { name: "한국어" }));
+    expect(screen.getByRole("dialog", { name: "저작권 및 제작진" })).toBe(credits);
+    fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(about).toBe(document.activeElement);
+    fireEvent.click(settings);
+
     fireEvent.click(screen.getByRole("button", { name: "上一页" }));
     expect(screen.getByRole("button", { name: `${songs.length}. ${songs[songs.length - 1].name}` })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "下一页" }));
