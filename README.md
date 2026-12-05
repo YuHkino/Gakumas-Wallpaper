@@ -2,9 +2,9 @@
 
 ## 原版停止维护
 
-Gakumas-Wallpaper 原版自 2026 年 12 月 5 日起永久停止维护。仓库和历史版本将继续保留，供已有用户使用和查阅。后续功能开发、问题修复和版本发布将集中在 Gakumas-Wallpaper Lite。
+Gakumas-Wallpaper 原版自 2026 年 12 月 5 日起永久停止维护。仓库和历史版本将继续保留。后续功能开发、问题修复和版本发布将集中在 Gakumas-Wallpaper Lite。
 
-感谢大家一直以来的使用和反馈。今后的更新和问题反馈请前往 [Gakumas-Wallpaper Lite 仓库](https://github.com/YuHkino/Gakumas-Wallpaper-Lite)。
+今后的更新和问题反馈请前往 [Gakumas-Wallpaper Lite 仓库](https://github.com/YuHkino/Gakumas-Wallpaper-Lite)。
 
 [轻量版仓库](https://github.com/YuHkino/Gakumas-Wallpaper-Lite) · [轻量版在线播放](https://yuhkino.github.io/Gakumas-Wallpaper-Lite/)
 
